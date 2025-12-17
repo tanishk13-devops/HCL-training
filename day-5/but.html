@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Color Buttons</title>
+	<style>
+		html,body{height:100%;margin:0}
+		body{display:flex;align-items:center;justify-content:center;font-family:Arial,Helvetica,sans-serif}
+		.controls{display:flex;gap:12px}
+		button{padding:12px 18px;border:0;border-radius:6px;color:#fff;cursor:pointer;font-weight:600}
+		button#red{background:#e53935}
+		button#green{background:#43a047}
+		button#blue{background:#1e88e5} 
+	</style>
+</head>
+<body>
+	<div class="controls">
+		<button id="red" type="button">Red</button>
+		<button id="green" type="button">Green</button>
+		<button id="blue" type="button">Blue</button>
+	</div>
+
+	<script>
+		const setBg = color => document.documentElement.style.background = color;
+
+		document.getElementById('red').addEventListener('click', () => setBg('#e53935'));
+		document.getElementById('green').addEventListener('click', () => setBg('#43a047'));
+		document.getElementById('blue').addEventListener('click', () => setBg('#1e88e5'));
+	</script>
+</body>
+</html>

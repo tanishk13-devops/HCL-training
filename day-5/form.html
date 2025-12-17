@@ -1,0 +1,82 @@
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Form Example</title>
+  <style>
+    body { font-family: Arial, Helvetica, sans-serif; padding: 2rem; }
+    form { max-width: 400px; margin: auto; }
+    input, button { width: 100%; padding: 0.5rem; margin: 0.5rem 0; }
+    button { background-color: #4CAF50; color: white; cursor: pointer; }
+    button:hover { background-color: #45a049; }
+  </style>
+</head>
+<body>
+  <h1>registration form</h1>
+  <form id="sample-form">
+    <label for="name">Name:</label>
+    <input type="text" id="name" name="name" required />
+
+    <label for="email">Email:</label>
+    <input type="email" id="email" name="email" required />
+    <label for="password">password:</label>
+    <input type="password" id="password" name="password" required />
+
+    <button type="submit">Submit</button>
+  </form>
+
+  <style>
+    .message{max-width:400px;margin:1rem auto;padding:0.75rem;border-radius:6px;display:none}
+    .message.success{background:#e8f5e9;color:#1b5e20;display:block}
+    .message.error{background:#ffebee;color:#b71c1c;display:block}
+  </style>
+
+  <div id="message" class="message" role="status" aria-live="polite"></div>
+
+  <script>
+    const form = document.getElementById('sample-form');
+    const msgEl = document.getElementById('message');
+
+    function showMessage(text, type='success'){
+      msgEl.textContent = text;
+      msgEl.className = `message ${type}`;
+    }
+
+    form.addEventListener('submit', (event) => {
+      event.preventDefault(); // prevent navigation/reload
+
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      if(!name){
+        showMessage('Name cannot be empty', 'error');
+        return;
+      }
+      if(!/^[a-zA-Z\s]+$/.test(name)){
+        showMessage('Name can only contain letters and spaces', 'error');
+        return;
+      }
+
+      if(!email){
+        showMessage('Email cannot be empty', 'error');
+        return;
+      }
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        showMessage('Please enter a valid email address', 'error');
+        return;
+      }
+
+      if(!password){
+        showMessage('Password cannot be empty', 'error');
+        return;
+      }
+      if(/\s/.test(password)){
+        showMessage('Password cannot contain spaces', 'error');
+        return;
+      }
+      if(password.length < 6){
+        showMessage('Password must be at least 6 characters long', 'error');
+        return;
+      }
+  </script>
+  

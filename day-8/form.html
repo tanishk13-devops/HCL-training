@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Student Registration</title>
+  <style>
+    body{font-family:Arial,Helvetica,sans-serif;padding:2rem;background:#f6f7fb}
+    .container{max-width:760px;margin:0 auto;background:#fff;padding:1.5rem;border-radius:8px;box-shadow:0 6px 20px rgba(17,24,39,0.06)}
+    form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;font-size:0.9rem;margin-bottom:6px}
+    input[type="text"],input[type="email"],select,input[type="password"],.radio-row{width:100%;padding:8px;border:1px solid #d1d5db;border-radius:6px}
+    .full{grid-column:1 / -1}
+    .actions{grid-column:1 / -1;display:flex;gap:12px;align-items:center}
+    button{padding:10px 14px;border-radius:6px;border:0;background:#1e88e5;color:#fff;cursor:pointer}
+    button:disabled{opacity:0.6;cursor:not-allowed}
+    .error{color:#b91c1c;font-size:0.85rem;margin-top:6px}
+    .preview{margin-top:1rem;padding:1rem;border-radius:6px;background:#f3f4f6}
+    .preview h3{margin:0 0 8px 0}
+    .success{padding:12px;background:#e8f5e9;color:#1b5e20;border-radius:6px;margin-top:12px}
+    .flex-row{display:flex;gap:10px;align-items:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Student Registration Form</h2>
+
+    <form id="regForm" novalidate>
+      <div class="full">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" placeholder="Full name" />
+        <div id="nameError" class="error" aria-live="polite"></div>
+      </div>
+
+      <div class="full">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="name@example.com" />
+        <div id="emailError" class="error" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <label>Gender</label>
+        <div class="flex-row">
+          <label class="radio-row"><input type="radio" name="gender" value="Male"> Male</label>
+          <label class="radio-row"><input type="radio" name="gender" value="Female"> Female</label>
+          <label class="radio-row"><input type="radio" name="gender" value="Other"> Other</label>
+        </div>
+        <div id="genderError" class="error" aria-live="polite"></div>
+      </div>
+
+      <div>
+        <label for="course">Course</label>
+        <select id="course" name="course">
+          <option value="">-- Select course --</option>
+          <option value="BSc">BSc</option>
+          <option value="BCom">BCom</option>
+          <option value="BA">BA</option>
+          <option value="BTech">BTech</option>
+        </select>
+        <div id="courseError" class="error" aria-live="polite"></div>
+      </div>
+
+      <div class="full">
+        <label class="flex-row"><input id="terms" type="checkbox"> I accept the Terms & Conditions</label>
+        <div id="termsError" class="error" aria-live="polite"></div>
+      </div>
+
+      <div class="actions">
+        <button id="submitBtn" type="submit">Submit</button>
+        <button id="resetBtn" type="button">Reset</button>
+        <div id="formMsg" style="margin-left:auto" aria-live="polite"></div>
+      </div>
+    </form>
+
+    <div class="preview" id="livePreview">
+      <h3>Live Output</h3>
+      <div><strong>Name:</strong> <span id="pName">—</span></div>
+      <div><strong>Email:</strong> <span id="pEmail">—</span></div>
+      <div><strong>Gender:</strong> <span id="pGender">—</span></div>
+      <div><strong>Course:</strong> <span id="pCourse">—</span></div>
+      <div><strong>Accepted Terms:</strong> <span id="pTerms">No</span></div>
+    </div>
+  </div>
+
+  <script>
+    // Elements
+    const form = document.getElementById('regForm');
+    const nameInput = document.getElementById('name');
+    const emailInput = document.getElementById('email');
+    const courseSelect = document.getElementById('course');
+    const termsCheckbox = document.getElementById('terms');
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const nameError = document.getElementById('nameError');
+    const emailError = document.getElementById('emailError');
+    const genderError = document.getElementById('genderError');
+    const courseError = document.getElementById('courseError');
+    const termsError = document.getElementById('termsError');
+    const formMsg = document.getElementById('formMsg');
+
+    const pName = document.getElementById('pName');
+    const pEmail = document.getElementById('pEmail');
+    const pGender = document.getElementById('pGender');
+    const pCourse = document.getElementById('pCourse');
+    const pTerms = document.getElementById('pTerms');
+
+    // Live preview updater
+    function updatePreview(){
+      pName.textContent = nameInput.value || '—';
+      pEmail.textContent = emailInput.value || '—';
+      const gender = form.querySelector('input[name="gender"]:checked');
+      pGender.textContent = gender ? gender.value : '—';
+      pCourse.textContent = courseSelect.value || '—';
+      pTerms.textContent = termsCheckbox.checked ? 'Yes' : 'No';
+    }
+
+    // Attach live listeners
+    nameInput.addEventListener('input', updatePreview);
+    emailInput.addEventListener('input', updatePreview);
+    courseSelect.addEventListener('change', updatePreview);
+    termsCheckbox.addEventListener('change', updatePreview);
+    form.querySelectorAll('input[name="gender"]').forEach(r => r.addEventListener('change', updatePreview));
+
+    // Validation helpers
+    function validateName(){
+      const v = nameInput.value.trim();
+      if(!v){ nameError.textContent = 'Name is required.'; return false }
+      if(!/^[a-zA-Z\s]+$/.test(v)){ nameError.textContent = 'Name can only contain letters and spaces.'; return false }
+      nameError.textContent = '';
+      return true;
+    }
+
+    function validateEmail(){
+      const v = emailInput.value.trim();
+      if(!v){ emailError.textContent = 'Email is required.'; return false }
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if(!re.test(v)){ emailError.textContent = 'Please enter a valid email.'; return false }
+      emailError.textContent = '';
+      return true;
+    }
+
+    function validateGender(){
+      const checked = !!form.querySelector('input[name="gender"]:checked');
+      genderError.textContent = checked ? '' : 'Please select a gender.';
+      return checked;
+    }
+
+    function validateCourse(){
+      const v = courseSelect.value;
+      courseError.textContent = v ? '' : 'Please select a course.';
+      return !!v;
+    }
+
+    function validateTerms(){
+      const ok = termsCheckbox.checked;
+      termsError.textContent = ok ? '' : 'You must accept the terms.';
+      return ok;
+    }
+
+    // Validate on blur/change for better UX
+    nameInput.addEventListener('blur', validateName);
+    emailInput.addEventListener('blur', validateEmail);
+    form.querySelectorAll('input[name="gender"]').forEach(r=>r.addEventListener('change', validateGender));
+    courseSelect.addEventListener('change', validateCourse);
+    termsCheckbox.addEventListener('change', validateTerms);
+
+    // Submit handler
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      formMsg.textContent = '';
+
+      const ok = validateName() & validateEmail() & validateGender() & validateCourse() & validateTerms();
+      // bitwise & used intentionally to run all validators
+      if(!ok){ formMsg.textContent = 'Please fix errors above.'; formMsg.style.color = '#b91c1c'; return }
+
+      // All good — show success message and display final output
+      formMsg.textContent = 'Registration successful!';
+      formMsg.style.color = '#1b5e20';
+
+      const selectedGender = form.querySelector('input[name="gender"]:checked');
+      updatePreview();
+      // Optionally keep data or reset form
+      // form.reset(); updatePreview();
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      form.reset();
+      nameError.textContent = emailError.textContent = genderError.textContent = courseError.textContent = termsError.textContent = '';
+      formMsg.textContent = '';
+      updatePreview();
+    });
+
+    // Initial preview
+    updatePreview();
+  </script>
+</body>
+</html>
